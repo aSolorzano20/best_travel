@@ -9,6 +9,7 @@ import com.asa.best_travel.domain.repositories.HotelRepository;
 import com.asa.best_travel.domain.repositories.ReservationRepository;
 import com.asa.best_travel.infraestructure.abstract_services.IReservationService;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
+import com.asa.best_travel.util.exceptions.IdNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -36,8 +37,8 @@ public class ReservationService implements IReservationService {
     @Override
     public ReservationResponse create(ReservationRequest request) {
 
-        var hotel = this.hotelRepository.findById(request.getIdHotel()).orElseThrow();
-        var customer = this.customerRepository.findById(request.getIdClient()).orElseThrow();
+        var hotel = this.hotelRepository.findById(request.getIdHotel()).orElseThrow(() -> new IdNotFoundException("hotel"));
+        var customer = this.customerRepository.findById(request.getIdClient()).orElseThrow(() -> new IdNotFoundException("customer"));
 
         var reservationToPersist = ReservationEntity.builder()
                 .id(UUID.randomUUID())
@@ -58,15 +59,15 @@ public class ReservationService implements IReservationService {
 
     @Override
     public ReservationResponse read(UUID uuid) {
-        var response = reservationRepository.findById(uuid).orElseThrow();
+        var response = reservationRepository.findById(uuid).orElseThrow(() -> new IdNotFoundException("reservation"));
         return this.entityToResponse(response);
     }
 
     @Override
     public ReservationResponse update(ReservationRequest request, UUID id) {
-        var hotel = this.hotelRepository.findById(request.getIdHotel()).orElseThrow();
 
-        var reservationToUpdate = this.reservationRepository.findById(id).orElseThrow();
+        var hotel = this.hotelRepository.findById(request.getIdHotel()).orElseThrow(() -> new IdNotFoundException("hotel"));
+        var reservationToUpdate = this.reservationRepository.findById(id).orElseThrow(() -> new IdNotFoundException("reservation"));
         reservationToUpdate.setHotel(hotel);
         reservationToUpdate.setTotalDays(request.getTotalDays());
         reservationToUpdate.setDateTimeReservation(LocalDateTime.now());
@@ -84,14 +85,14 @@ public class ReservationService implements IReservationService {
     @Override
     public void delete(UUID id) {
 
-        var ticketToDelete = reservationRepository.findById(id).orElseThrow();
-        this.reservationRepository.delete(ticketToDelete);
+        var reservationToDelete = reservationRepository.findById(id).orElseThrow(() -> new IdNotFoundException("reservation"));
+        this.reservationRepository.delete(reservationToDelete);
     }
 
     @Override
     public BigDecimal getPrice(Long hotelId) {
 
-        var hotel = hotelRepository.findById(hotelId).orElseThrow();
+        var hotel = hotelRepository.findById(hotelId).orElseThrow(() -> new IdNotFoundException("hotel"));
         return hotel.getPrice().add(hotel.getPrice().multiply(charges_price_percentage));
     }
 

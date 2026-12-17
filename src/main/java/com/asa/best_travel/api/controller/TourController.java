@@ -2,7 +2,7 @@ package com.asa.best_travel.api.controller;
 
 import com.asa.best_travel.api.model.request.TourRequest;
 import com.asa.best_travel.api.model.responses.TourResponse;
-import com.asa.best_travel.infraestructure.services.ITourService;
+import com.asa.best_travel.infraestructure.abstract_services.ITourService;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

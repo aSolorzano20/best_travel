@@ -10,6 +10,7 @@ import com.asa.best_travel.domain.repositories.TicketRepository;
 import com.asa.best_travel.infraestructure.abstract_services.ITicketService;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
 import com.asa.best_travel.util.enums.BestTravleUtil;
+import com.asa.best_travel.util.exceptions.IdNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
@@ -36,8 +37,8 @@ public class TicketService implements ITicketService {
     @Override
     public TicketResponse create(TicketRequest request) {
 
-        var fly = flyRepository.findById(request.getIdFly()).orElseThrow();
-        var customer = customerRepository.findById(request.getIdClient()).orElseThrow();
+        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException("fly"));
+        var customer = customerRepository.findById(request.getIdClient()).orElseThrow(() -> new IdNotFoundException("customer"));
 
         var ticketToPersist = TicketEntity.builder()
                 .id(UUID.randomUUID())
@@ -60,15 +61,15 @@ public class TicketService implements ITicketService {
     @Override
     public TicketResponse read(UUID uuid) {
 
-        var response = ticketRepository.findById(uuid).orElseThrow();
+        var response = ticketRepository.findById(uuid).orElseThrow(() -> new IdNotFoundException("ticket"));
         return this.entityToResponse(response);
     }
 
     @Override
     public TicketResponse update(TicketRequest request, UUID id) {
 
-        var ticketToUpdate = ticketRepository.findById(id).orElseThrow();
-        var fly = flyRepository.findById(request.getIdFly()).orElseThrow();
+        var ticketToUpdate = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ticket"));
+        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException("fly"));
 
         ticketToUpdate.setFly(fly);
         ticketToUpdate.setPrice(fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage)));
@@ -85,14 +86,14 @@ public class TicketService implements ITicketService {
     @Override
     public void delete(UUID id) {
 
-        var ticketToDelete = ticketRepository.findById(id).orElseThrow();
+        var ticketToDelete = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ticket"));
         this.ticketRepository.delete(ticketToDelete);
     }
 
     @Override
     public BigDecimal findPrice(Long flyId) {
 
-        var fly = this.flyRepository.findById(flyId).orElseThrow();
+        var fly = this.flyRepository.findById(flyId).orElseThrow(() -> new IdNotFoundException("fly"));
         return fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage));
     }
 

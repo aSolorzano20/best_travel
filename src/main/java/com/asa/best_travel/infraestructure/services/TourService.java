@@ -7,8 +7,10 @@ import com.asa.best_travel.domain.repositories.CustomerRepository;
 import com.asa.best_travel.domain.repositories.FlyRepository;
 import com.asa.best_travel.domain.repositories.HotelRepository;
 import com.asa.best_travel.domain.repositories.TourRepository;
+import com.asa.best_travel.infraestructure.abstract_services.ITourService;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
 import com.asa.best_travel.infraestructure.helper.TourHelper;
+import com.asa.best_travel.util.exceptions.IdNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -35,7 +37,7 @@ public class TourService implements ITourService {
     @Override
     public void deleteTicket(Long tourId, UUID ticketId) {
 
-        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow();
+        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow(() -> new IdNotFoundException("tour"));
         tourUpdated.removeTicket(ticketId);
 
         this.tourRepository.save(tourUpdated);
@@ -44,8 +46,8 @@ public class TourService implements ITourService {
     @Override
     public UUID addTicket(Long tourId, Long flyId) {
 
-        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow();
-        var fly = this.flyRepository.findById(flyId).orElseThrow();
+        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow(() -> new IdNotFoundException("tour"));
+        var fly = this.flyRepository.findById(flyId).orElseThrow(() -> new IdNotFoundException("fly"));
         var ticket = this.tourHelper.createTicket(fly, tourUpdated.getCustomer());
 
         tourUpdated.addTicket(ticket);
@@ -57,7 +59,7 @@ public class TourService implements ITourService {
     @Override
     public void deleteReservation(Long tourId, UUID reservationId) {
 
-        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow();
+        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow(() -> new IdNotFoundException("tour"));
         tourUpdated.removeReservation(reservationId);
 
         this.tourRepository.save(tourUpdated);
@@ -66,8 +68,8 @@ public class TourService implements ITourService {
     @Override
     public UUID addReservation(Long tourId, Long hotelId, Integer totalDays) {
 
-        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow();
-        var hotel = this.hotelRepository.findById(hotelId).orElseThrow();
+        var tourUpdated = this.tourRepository.findById(tourId).orElseThrow(() -> new IdNotFoundException("tour"));
+        var hotel = this.hotelRepository.findById(hotelId).orElseThrow(() -> new IdNotFoundException("hotel"));
         var reservation = this.tourHelper.createReservation(hotel, tourUpdated.getCustomer(), totalDays);
 
         tourUpdated.addReservation(reservation);
@@ -79,13 +81,13 @@ public class TourService implements ITourService {
     @Override
     public TourResponse create(TourRequest request) {
 
-        var customer = customerRepository.findById(request.getCustomerId()).orElseThrow();
+        var customer = customerRepository.findById(request.getCustomerId()).orElseThrow(() -> new IdNotFoundException("customer"));
         var flights = new HashSet<FlyEntity>();
 
-        request.getFlights().forEach(fly -> flights.add(this.flyRepository.findById(fly.getId()).orElseThrow()));
+        request.getFlights().forEach(fly -> flights.add(this.flyRepository.findById(fly.getId()).orElseThrow(() -> new IdNotFoundException("fly"))));
 
         var hotels = new HashMap<HotelEntity, Integer>();
-        request.getHotels().forEach(hotel -> hotels.put(this.hotelRepository.findById(hotel.getId()).orElseThrow(), hotel.getTotalDays()));
+        request.getHotels().forEach(hotel -> hotels.put(this.hotelRepository.findById(hotel.getId()).orElseThrow(() -> new IdNotFoundException("hotel")), hotel.getTotalDays()));
 
         var tourToSave = TourEntity.builder()
                 .tickets(this.tourHelper.createTickets(flights, customer))
@@ -107,7 +109,7 @@ public class TourService implements ITourService {
     public TourResponse read(Long id) {
 
 
-        var tourFromDB = this.tourRepository.findById(id).orElseThrow();
+        var tourFromDB = this.tourRepository.findById(id).orElseThrow(() -> new IdNotFoundException("tour"));
 
         return TourResponse.builder()
                 .reservationIds(tourFromDB.getReservations().stream().map(ReservationEntity::getId).collect(Collectors.toSet()))
@@ -119,7 +121,7 @@ public class TourService implements ITourService {
     @Override
     public void delete(Long id) {
 
-        var tourToDelete = this.tourRepository.findById(id).orElseThrow();
+        var tourToDelete = this.tourRepository.findById(id).orElseThrow(() -> new IdNotFoundException("tour"));
         this.tourRepository.delete(tourToDelete);
 
     }

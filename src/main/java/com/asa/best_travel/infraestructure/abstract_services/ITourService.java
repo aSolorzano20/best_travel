@@ -1,8 +1,7 @@
-package com.asa.best_travel.infraestructure.services;
+package com.asa.best_travel.infraestructure.abstract_services;
 
 import com.asa.best_travel.api.model.request.TourRequest;
 import com.asa.best_travel.api.model.responses.TourResponse;
-import com.asa.best_travel.infraestructure.abstract_services.SimpleCrudService;
 
 import java.util.UUID;
 
