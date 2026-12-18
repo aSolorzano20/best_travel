@@ -4,6 +4,7 @@ import com.asa.best_travel.api.model.responses.FlyResponse;
 import com.asa.best_travel.api.model.responses.HotelResponse;
 import com.asa.best_travel.infraestructure.abstract_services.IHotelService;
 import com.asa.best_travel.util.enums.SortType;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -16,6 +17,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("hotel")
 @AllArgsConstructor
+@Tag(name="Hotel")
 public class HotelController {
 
     private final IHotelService hotelService;

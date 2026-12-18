@@ -3,6 +3,7 @@ package com.asa.best_travel.api.controller;
 import com.asa.best_travel.api.model.responses.FlyResponse;
 import com.asa.best_travel.infraestructure.abstract_services.IFlyService;
 import com.asa.best_travel.util.enums.SortType;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import java.util.Set;
 @RestController
 @RequestMapping("fly")
 @AllArgsConstructor
+@Tag(name="Fly")
 public class FlyController {
 
     private final IFlyService flyService;

@@ -1,8 +1,14 @@
 package com.asa.best_travel.api.controller;
 
 import com.asa.best_travel.api.model.request.TicketRequest;
+import com.asa.best_travel.api.model.responses.ErrorResponse;
 import com.asa.best_travel.api.model.responses.TicketResponse;
 import com.asa.best_travel.infraestructure.abstract_services.ITicketService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -16,11 +22,22 @@ import java.util.UUID;
 @RestController
 @RequestMapping("ticket")
 @AllArgsConstructor
+@Tag(name="Ticket")
 public class TicketController {
 
 
     private ITicketService ticketService;
 
+    @ApiResponse(
+            responseCode = "400",
+            description = "When the request have a field invalid we response this",
+            content = {
+                    @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            }
+    )
+    @Operation(summary = "Save in system a Ticket with the fly passed in parameter")
     @PostMapping
     public ResponseEntity<TicketResponse> post(@Valid @RequestBody TicketRequest request) {
         return ResponseEntity.ok(ticketService.create(request));

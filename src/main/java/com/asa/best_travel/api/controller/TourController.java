@@ -1,8 +1,14 @@
 package com.asa.best_travel.api.controller;
 
 import com.asa.best_travel.api.model.request.TourRequest;
+import com.asa.best_travel.api.model.responses.ErrorResponse;
 import com.asa.best_travel.api.model.responses.TourResponse;
 import com.asa.best_travel.infraestructure.abstract_services.ITourService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,32 +21,47 @@ import java.util.UUID;
 @RestController
 @RequestMapping("tour")
 @AllArgsConstructor
+@Tag(name="Tour")
 public class TourController {
 
     private final ITourService tourService;
 
+    @ApiResponse(
+            responseCode = "400",
+            description = "When the request have a field invalid we response this",
+            content = {
+                    @Content(mediaType = "application/json",
+                            schema = @Schema(implementation = ErrorResponse.class)
+                    )
+            }
+    )
+    @Operation(summary = "Save in system a tour based in list of hotels and flights")
     @PostMapping
     public ResponseEntity<TourResponse> post(@Valid @RequestBody TourRequest request) {
         return ResponseEntity.ok(this.tourService.create(request));
     }
 
+    @Operation(summary = "Return a Tour with id passed")
     @GetMapping(path = "{id}")
     public ResponseEntity<TourResponse> get(@PathVariable Long id) {
         return ResponseEntity.ok(this.tourService.read(id));
     }
 
+    @Operation(summary = "Delete a Tour with id passed")
     @DeleteMapping(path = "{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
         this.tourService.delete(id);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Remove a Ticket from tour")
     @PatchMapping(path = "{tourId}/remove_ticket/{ticketId}")
     public ResponseEntity<Void> deleteTicket(@PathVariable Long tourId, @PathVariable UUID ticketId) {
         this.tourService.deleteTicket(tourId, ticketId);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Add a Ticket from tour")
     @PatchMapping(path = "{tourId}/add_ticket/{flyId}")
     public ResponseEntity<Map<String, UUID>> addTicket(@PathVariable Long tourId, @PathVariable Long flyId) {
 
@@ -49,12 +70,14 @@ public class TourController {
         return ResponseEntity.ok(response);
     }
 
+    @Operation(summary = "Remove a Reservation from tour")
     @PatchMapping(path = "{tourId}/remove_reservation/{reservationId}")
     public ResponseEntity<Void> deleteReservation(@PathVariable Long tourId, @PathVariable UUID reservationId) {
         this.tourService.deleteReservation(tourId, reservationId);
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Add a Reservation from tour")
     @PatchMapping(path = "{tourId}/add_reservation/{hotelId}")
     public ResponseEntity<Map<String, UUID>> addReservation(@PathVariable Long tourId, @PathVariable Long hotelId, @RequestParam Integer totalDays) {
 
