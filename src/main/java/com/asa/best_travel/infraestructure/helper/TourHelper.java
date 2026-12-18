@@ -4,7 +4,7 @@ package com.asa.best_travel.infraestructure.helper;
 import com.asa.best_travel.domain.entity.*;
 import com.asa.best_travel.domain.repositories.ReservationRepository;
 import com.asa.best_travel.domain.repositories.TicketRepository;
-import com.asa.best_travel.util.enums.BestTravleUtil;
+import com.asa.best_travel.util.BestTravelUtil;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,8 +38,8 @@ public class TourHelper {
                     .customer(customer)
                     .price(fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage)))
                     .purchaseDate(LocalDate.now())
-                    .arrivalDate(BestTravleUtil.getRandomLatter())
-                    .departureDate(BestTravleUtil.getRandomSoon())
+                    .arrivalDate(BestTravelUtil.getRandomLatter())
+                    .departureDate(BestTravelUtil.getRandomSoon())
                     .build();
 
             response.add(this.ticketRepository.save(ticketToPersist));
@@ -80,8 +80,8 @@ public class TourHelper {
                 .customer(customer)
                 .price(fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage)))
                 .purchaseDate(LocalDate.now())
-                .arrivalDate(BestTravleUtil.getRandomLatter())
-                .departureDate(BestTravleUtil.getRandomSoon())
+                .arrivalDate(BestTravelUtil.getRandomLatter())
+                .departureDate(BestTravelUtil.getRandomSoon())
                 .build();
 
         return this.ticketRepository.save(ticketToPersist);

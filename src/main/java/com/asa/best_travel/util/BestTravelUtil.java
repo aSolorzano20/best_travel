@@ -1,9 +1,9 @@
-package com.asa.best_travel.util.enums;
+package com.asa.best_travel.util;
 
 import java.time.LocalDateTime;
 import java.util.Random;
 
-public class BestTravleUtil {
+public class BestTravelUtil {
 
     private static final Random random = new Random();
 

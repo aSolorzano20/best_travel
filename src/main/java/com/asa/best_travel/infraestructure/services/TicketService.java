@@ -8,8 +8,10 @@ import com.asa.best_travel.domain.repositories.CustomerRepository;
 import com.asa.best_travel.domain.repositories.FlyRepository;
 import com.asa.best_travel.domain.repositories.TicketRepository;
 import com.asa.best_travel.infraestructure.abstract_services.ITicketService;
+import com.asa.best_travel.infraestructure.helper.BlackListHelper;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
-import com.asa.best_travel.util.enums.BestTravleUtil;
+import com.asa.best_travel.util.BestTravelUtil;
+import com.asa.best_travel.util.enums.Tables;
 import com.asa.best_travel.util.exceptions.IdNotFoundException;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -33,12 +35,14 @@ public class TicketService implements ITicketService {
     private final CustomerRepository customerRepository;
     private final TicketRepository ticketRepository;
     private final CustomerHelper customerHelper;
+    private final BlackListHelper blackListHelper;
 
     @Override
     public TicketResponse create(TicketRequest request) {
 
-        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException("fly"));
-        var customer = customerRepository.findById(request.getIdClient()).orElseThrow(() -> new IdNotFoundException("customer"));
+        blackListHelper.isInBlackList(request.getIdClient());
+        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException(Tables.fly.name()));
+        var customer = customerRepository.findById(request.getIdClient()).orElseThrow(() -> new IdNotFoundException(Tables.customer.name()));
 
         var ticketToPersist = TicketEntity.builder()
                 .id(UUID.randomUUID())
@@ -46,8 +50,8 @@ public class TicketService implements ITicketService {
                 .customer(customer)
                 .price(fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage)))
                 .purchaseDate(LocalDate.now())
-                .arrivalDate(BestTravleUtil.getRandomLatter())
-                .departureDate(BestTravleUtil.getRandomSoon())
+                .arrivalDate(BestTravelUtil.getRandomLatter())
+                .departureDate(BestTravelUtil.getRandomSoon())
                 .build();
 
         var ticketPersisted = this.ticketRepository.save(ticketToPersist);
@@ -61,20 +65,20 @@ public class TicketService implements ITicketService {
     @Override
     public TicketResponse read(UUID uuid) {
 
-        var response = ticketRepository.findById(uuid).orElseThrow(() -> new IdNotFoundException("ticket"));
+        var response = ticketRepository.findById(uuid).orElseThrow(() -> new IdNotFoundException(Tables.ticket.name()));
         return this.entityToResponse(response);
     }
 
     @Override
     public TicketResponse update(TicketRequest request, UUID id) {
 
-        var ticketToUpdate = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ticket"));
-        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException("fly"));
+        var ticketToUpdate = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException(Tables.ticket.name()));
+        var fly = flyRepository.findById(request.getIdFly()).orElseThrow(() -> new IdNotFoundException(Tables.fly.name()));
 
         ticketToUpdate.setFly(fly);
         ticketToUpdate.setPrice(fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage)));
-        ticketToUpdate.setArrivalDate(BestTravleUtil.getRandomLatter());
-        ticketToUpdate.setDepartureDate(BestTravleUtil.getRandomSoon());
+        ticketToUpdate.setArrivalDate(BestTravelUtil.getRandomLatter());
+        ticketToUpdate.setDepartureDate(BestTravelUtil.getRandomSoon());
 
         var ticketUpdated = this.ticketRepository.save(ticketToUpdate);
 
@@ -86,14 +90,14 @@ public class TicketService implements ITicketService {
     @Override
     public void delete(UUID id) {
 
-        var ticketToDelete = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException("ticket"));
+        var ticketToDelete = ticketRepository.findById(id).orElseThrow(() -> new IdNotFoundException(Tables.ticket.name()));
         this.ticketRepository.delete(ticketToDelete);
     }
 
     @Override
     public BigDecimal findPrice(Long flyId) {
 
-        var fly = this.flyRepository.findById(flyId).orElseThrow(() -> new IdNotFoundException("fly"));
+        var fly = this.flyRepository.findById(flyId).orElseThrow(() -> new IdNotFoundException(Tables.fly.name()));
         return fly.getPrice().add(fly.getPrice().multiply(charger_price_percentage));
     }
 
