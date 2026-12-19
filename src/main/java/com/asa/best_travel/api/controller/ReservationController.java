@@ -15,9 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
-import java.util.Collections;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
 @RestController
 @RequestMapping("reservation")
@@ -64,9 +62,14 @@ public class ReservationController {
         return ResponseEntity.noContent().build();
     }
 
+    @Operation(summary = "Return a Reservation price given hotelId")
     @GetMapping
-    public ResponseEntity<Map<String, BigDecimal>> getReservationPrice(@RequestParam Long hotelId) {
+    public ResponseEntity<Map<String, BigDecimal>> getReservationPrice(@RequestParam Long hotelId, @RequestHeader(required = false) Currency currency) {
 
-        return ResponseEntity.ok(Collections.singletonMap("hotelPrice", this.reservationService.getPrice(hotelId)));
+        if(Objects.isNull(currency)){
+            currency = Currency.getInstance("USD");
+        }
+
+        return ResponseEntity.ok(Collections.singletonMap("hotelPrice", this.reservationService.getPrice(hotelId, currency)));
     }
 }

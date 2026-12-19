@@ -8,6 +8,7 @@ import com.asa.best_travel.domain.repositories.CustomerRepository;
 import com.asa.best_travel.domain.repositories.HotelRepository;
 import com.asa.best_travel.domain.repositories.ReservationRepository;
 import com.asa.best_travel.infraestructure.abstract_services.IReservationService;
+import com.asa.best_travel.infraestructure.helper.ApiCurrencyConnectorHelper;
 import com.asa.best_travel.infraestructure.helper.BlackListHelper;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
 import com.asa.best_travel.util.enums.Tables;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.Currency;
 import java.util.UUID;
 
 @Transactional
@@ -36,6 +38,7 @@ public class ReservationService implements IReservationService {
     private final ReservationRepository reservationRepository;
     private final CustomerHelper customerHelper;
     private final BlackListHelper blackListHelper;
+    private final ApiCurrencyConnectorHelper apiCurrencyConnectorHelper;
 
     @Override
     public ReservationResponse create(ReservationRequest request) {
@@ -94,10 +97,19 @@ public class ReservationService implements IReservationService {
     }
 
     @Override
-    public BigDecimal getPrice(Long hotelId) {
+    public BigDecimal getPrice(Long hotelId, Currency currency) {
 
         var hotel = hotelRepository.findById(hotelId).orElseThrow(() -> new IdNotFoundException(Tables.hotel.name()));
-        return hotel.getPrice().add(hotel.getPrice().multiply(charges_price_percentage));
+        var priceInEur = hotel.getPrice().add(hotel.getPrice().multiply(charges_price_percentage));
+
+        if(currency.equals(Currency.getInstance("EUR"))){
+            return priceInEur;
+        }
+
+        var currencyDTO = this.apiCurrencyConnectorHelper.getCurrency(currency);
+        log.info("API currency in {}, response {}", currencyDTO.getExchangeDate().toString(), currencyDTO.getRates());
+
+        return priceInEur.multiply(currencyDTO.getRates().get(currency));
     }
 
     private ReservationResponse entityToResponse(ReservationEntity entity) {
