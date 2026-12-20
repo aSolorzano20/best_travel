@@ -10,6 +10,7 @@ import com.asa.best_travel.domain.repositories.TicketRepository;
 import com.asa.best_travel.infraestructure.abstract_services.ITicketService;
 import com.asa.best_travel.infraestructure.helper.BlackListHelper;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
+import com.asa.best_travel.infraestructure.helper.EmailHelper;
 import com.asa.best_travel.util.BestTravelUtil;
 import com.asa.best_travel.util.enums.Tables;
 import com.asa.best_travel.util.exceptions.IdNotFoundException;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.Objects;
 import java.util.UUID;
 
 @Transactional
@@ -36,6 +38,7 @@ public class TicketService implements ITicketService {
     private final TicketRepository ticketRepository;
     private final CustomerHelper customerHelper;
     private final BlackListHelper blackListHelper;
+    private final EmailHelper emailHelper;
 
     @Override
     public TicketResponse create(TicketRequest request) {
@@ -56,6 +59,10 @@ public class TicketService implements ITicketService {
 
         var ticketPersisted = this.ticketRepository.save(ticketToPersist);
         this.customerHelper.increase(customer.getDni(), TicketService.class);
+
+        if(Objects.nonNull(request.getEmail())) {
+            this.emailHelper.sendMail(request.getEmail(), customer.getFullName(), Tables.ticket.name());
+        }
 
         log.info("Ticket saved with id: {}", ticketPersisted.getId());
 

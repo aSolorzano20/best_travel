@@ -1,5 +1,6 @@
 package com.asa.best_travel.api.model.request;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
@@ -25,5 +26,8 @@ public class TourRequest implements Serializable {
 
     @Size(min = 1, message = "Min hotel tour per tour ")
     private Set<TourHotelRequest> hotels;
+
+    @Email(message = "Invalid email")
+    private String email;
 
 }

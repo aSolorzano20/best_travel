@@ -10,6 +10,7 @@ import com.asa.best_travel.domain.repositories.TourRepository;
 import com.asa.best_travel.infraestructure.abstract_services.ITourService;
 import com.asa.best_travel.infraestructure.helper.BlackListHelper;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
+import com.asa.best_travel.infraestructure.helper.EmailHelper;
 import com.asa.best_travel.infraestructure.helper.TourHelper;
 import com.asa.best_travel.util.enums.Tables;
 import com.asa.best_travel.util.exceptions.IdNotFoundException;
@@ -20,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Objects;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -36,6 +38,7 @@ public class TourService implements ITourService {
     private final TourHelper tourHelper;
     private final CustomerHelper customerHelper;
     private final BlackListHelper blackListHelper;
+    private final EmailHelper emailHelper;
 
     @Override
     public void deleteTicket(Long tourId, UUID ticketId) {
@@ -101,6 +104,10 @@ public class TourService implements ITourService {
 
         var tourSaved = this.tourRepository.save(tourToSave);
         this.customerHelper.increase(customer.getDni(), TourService.class);
+
+        if(Objects.nonNull(request.getEmail())) {
+            this.emailHelper.sendMail(request.getEmail(), customer.getFullName(), Tables.tour.name());
+        }
 
         return TourResponse.builder()
                 .reservationIds(tourSaved.getReservations().stream().map(ReservationEntity::getId).collect(Collectors.toSet()))

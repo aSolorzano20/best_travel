@@ -11,6 +11,7 @@ import com.asa.best_travel.infraestructure.abstract_services.IReservationService
 import com.asa.best_travel.infraestructure.helper.ApiCurrencyConnectorHelper;
 import com.asa.best_travel.infraestructure.helper.BlackListHelper;
 import com.asa.best_travel.infraestructure.helper.CustomerHelper;
+import com.asa.best_travel.infraestructure.helper.EmailHelper;
 import com.asa.best_travel.util.enums.Tables;
 import com.asa.best_travel.util.exceptions.IdNotFoundException;
 import lombok.AllArgsConstructor;
@@ -23,6 +24,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Currency;
+import java.util.Objects;
 import java.util.UUID;
 
 @Transactional
@@ -39,6 +41,7 @@ public class ReservationService implements IReservationService {
     private final CustomerHelper customerHelper;
     private final BlackListHelper blackListHelper;
     private final ApiCurrencyConnectorHelper apiCurrencyConnectorHelper;
+    private final EmailHelper emailHelper;
 
     @Override
     public ReservationResponse create(ReservationRequest request) {
@@ -60,6 +63,10 @@ public class ReservationService implements IReservationService {
 
         var reservationPersisted = this.reservationRepository.save(reservationToPersist);
         this.customerHelper.increase(customer.getDni(), ReservationService.class);
+
+        if(Objects.nonNull(request.getEmail())) {
+            this.emailHelper.sendMail(request.getEmail(), customer.getFullName(), Tables.reservation.name());
+        }
 
         return this.entityToResponse(reservationPersisted);
     }
